@@ -11,9 +11,10 @@ height and color depth of an image.
 - API: `static ImageInfo inspect(Path) throws IOException`. `ImageInfo` is a record with
   `long width`, `long height`, `int bitsPerPixel`, `OptionalInt paletteSize`.
 - The input is a `Path`, not a `byte[]`: a BigTIFF can be larger than a Java array.
-  - On the default file system, Rust opens the file itself.
-  - On any other file system (zipfs, S3 and so on), Java opens a `SeekableByteChannel`.
-    Rust reads it through a boltffi callback trait.
+  - Java always opens a `SeekableByteChannel`, on any file system. Rust reads it through the
+    boltffi callback trait `ByteSource`. Rust never opens files itself.
+  - The plan had Rust open local files directly. Only headers are read, so the callback cost does
+    not matter, and one code path is simpler. Java also reports a missing file in its own way.
 - The color count is what the format declares, from the header only. No pixel is read.
   - A palette image reports its palette size and the bits per index.
   - Other images report the bits per pixel, alpha included. The caller computes 2^bits.
@@ -30,17 +31,26 @@ height and color depth of an image.
   library loads from `native/<host>/` on the classpath and links only to system libraries.
 - Fixtures, made by `java tools/MakeFixtures.java src/test/resources/images`.
 - Red tests: `ImageInfoTest`, with cases in `src/test/resources/cases.json`.
+- Green: the Rust crate in `native/`, the `boltffiPack` Gradle task and the `ImageInfo` facade.
+  All 25 tests pass on darwin-arm64. The jar runs from a fresh JVM on JDK 17 and JDK 25.
 
 ## Next
 
-1. Green: the Rust crate in `native/`, the `boltffiPack` Gradle task and the Java `Path` facade.
-2. Run the tests against the jar, not against the classes directory.
-3. An input for native libraries from other hosts (`-PnativeLibs=<dir>`).
-4. Later: CI matrix and merge job.
+1. Run the tests against the jar, not against the classes directory.
+2. An input for native libraries from other hosts (`-PnativeLibs=<dir>`).
+3. Later: CI matrix and merge job.
+
+## Not checked
+
+- Any host other than darwin-arm64.
+- Real large BigTIFFs. The test moves the IFD past 4 GiB in a sparse file instead.
 
 ## Traps
 
 - `boltffi pack java` builds for the host only. It refuses other `host_targets`, and the JNI glue
   is C compiled with clang. Do not try to cross-compile from one machine.
 - `sips` expands palette TIFFs to RGB. Use `file` to see the palette.
+- boltffi turns a `Result<_, String>` error into a plain `RuntimeException`.
+- A boltffi callback cannot throw a checked exception. `ImageInfo` keeps the `IOException` and
+  throws it after the native call returns.
 - Java cannot reference a class that does not exist yet, so the red tests use reflection.

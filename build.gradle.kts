@@ -22,6 +22,31 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
+/*
+ * Builds the Rust crate in native/ for this host and generates the Java bindings.
+ * The output holds the generated sources and native/<host-target>/ with the JNI library.
+ * boltffi builds for the current host only; other hosts' libraries come in through CI.
+ */
+val boltffiPack by tasks.registering(Exec::class) {
+    description = "Builds the native library and generates the Java bindings with boltffi."
+    group = "build"
+    workingDir = file("native")
+    commandLine("boltffi", "pack", "java", "--release", "--quiet")
+    inputs.dir("native/src")
+    inputs.files("native/Cargo.toml", "native/Cargo.lock", "native/boltffi.toml")
+    outputs.dir(layout.buildDirectory.dir("boltffi"))
+}
+
+sourceSets.main {
+    java.srcDir(boltffiPack)
+}
+
+tasks.processResources {
+    from(boltffiPack) {
+        include("native/**")
+    }
+}
+
 tasks.test {
     useJUnitPlatform()
 }
