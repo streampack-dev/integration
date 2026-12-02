@@ -49,4 +49,6 @@ tasks.processResources {
 
 tasks.test {
     useJUnitPlatform()
+    // JarTest reads this: the platforms the jar must hold, for example "darwin-arm64,linux-x86_64".
+    systemProperty("imageinfo.expectedTargets", providers.gradleProperty("expectedTargets").getOrElse(""))
 }
