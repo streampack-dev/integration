@@ -25,9 +25,10 @@ lint:
 inspect image: build
     java -cp imageinfo/build/libs/imageinfo-0.1.0-SNAPSHOT.jar imageinfo/tools/Inspect.java "{{image}}"
 
-# Write the imageinfo test images again.
+# Write the test fixtures of every module again.
 fixtures:
     java imageinfo/tools/MakeFixtures.java imageinfo/src/test/resources/images
+    java textsearch/tools/MakeFixtures.java textsearch/src/test/resources/files
 
 # Remove the Gradle build output. The Cargo caches in */native/target stay.
 clean:

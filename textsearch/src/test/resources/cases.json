@@ -1,0 +1,20 @@
+[
+  { "name": "plain", "file": "notes.txt", "pattern": "fox", "maxMatches": 10,
+    "matches": [ { "lineNumber": 1, "byteOffset": 0, "line": "The quick brown fox" } ] },
+  { "name": "case-insensitive", "file": "notes.txt", "pattern": "(?i)fox", "maxMatches": 10,
+    "matches": [ { "lineNumber": 1, "byteOffset": 0,  "line": "The quick brown fox" },
+                 { "lineNumber": 4, "byteOffset": 62, "line": "Fox and dog: שלום" } ] },
+  { "name": "hebrew", "file": "notes.txt", "pattern": "שלום", "maxMatches": 10,
+    "matches": [ { "lineNumber": 2, "byteOffset": 20, "line": "שלום עולם" },
+                 { "lineNumber": 4, "byteOffset": 62, "line": "Fox and dog: שלום" } ] },
+  { "name": "max-matches", "file": "notes.txt", "pattern": "o", "maxMatches": 2,
+    "matches": [ { "lineNumber": 1, "byteOffset": 0,  "line": "The quick brown fox" },
+                 { "lineNumber": 3, "byteOffset": 38, "line": "jumps over the lazy dog" } ] },
+  { "name": "no-match", "file": "notes.txt", "pattern": "zebra", "maxMatches": 10, "matches": [] },
+  { "name": "crlf", "file": "crlf.txt", "pattern": "fox", "maxMatches": 10,
+    "matches": [ { "lineNumber": 2, "byteOffset": 12, "line": "second fox" } ] },
+  { "name": "binary", "file": "binary.bin", "pattern": "fox", "maxMatches": 10,
+    "matches": [ { "lineNumber": 2, "byteOffset": 10, "line": "fox in binary" } ] },
+  { "name": "invalid-utf8", "file": "invalid-utf8.txt", "pattern": "fox", "maxMatches": 10,
+    "matches": [ { "lineNumber": 1, "byteOffset": 0, "line": "bad � byte fox" } ] }
+]

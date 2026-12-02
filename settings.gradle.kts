@@ -4,4 +4,4 @@ pluginManagement {
 
 rootProject.name = "integration"
 
-include("imageinfo")
+include("imageinfo", "textsearch")
