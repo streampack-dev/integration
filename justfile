@@ -11,7 +11,7 @@ test *args:
 # Build every jar, run the tests and checks, and list the native libraries in each jar.
 build:
     ./gradlew build
-    for jar in */build/libs/*.jar; do unzip -l "${jar}" 'native/*'; done
+    for crate in */native; do unzip -l "${crate%/native}"/build/libs/*.jar 'native/*'; done
 
 # Build the native libraries and generate the Java bindings only.
 native:
