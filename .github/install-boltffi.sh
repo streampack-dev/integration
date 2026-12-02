@@ -12,10 +12,12 @@ mkdir -p "${dir}"
 cd "${dir}"
 
 gh release download "${BOLTFFI_VERSION}" -R boltffi/boltffi -p "${archive}" -p "${archive}.sha256" --clobber
+# The Windows checksum files have CRLF line endings; the CR would become part of the file name.
+tr -d '\r' < "${archive}.sha256" > checksum
 if command -v sha256sum >/dev/null; then
-    sha256sum -c "${archive}.sha256"
+    sha256sum -c checksum
 else
-    shasum -a 256 -c "${archive}.sha256"
+    shasum -a 256 -c checksum
 fi
 
 case "${archive}" in
