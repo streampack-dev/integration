@@ -39,7 +39,7 @@ height and color depth of an image.
 
 ## Next
 
-1. Push the branch and open a pull request, so the CI workflow runs for the first time.
+1. Push `main` and the branch, then open a pull request, so the CI workflow runs for the first time.
 2. Fix what the first CI run finds, most likely on Windows.
 
 - CI: `.github/workflows/build.yml` on GitHub (streampack-dev/integration). One runner per
@@ -56,8 +56,8 @@ height and color depth of an image.
 
 ## Traps
 
-- The GitHub repository uses SHA-256 object IDs. A local SHA-1 repository cannot push to it.
-  Clone it, or `git init --object-format=sha256`.
+- GitHub Actions never started a run in a SHA-256 repository: no run, no check suite, no error.
+  The repository was recreated with SHA-1. Keep it SHA-1.
 - `boltffi pack java` builds for the host only. It refuses other `host_targets`, and the JNI glue
   is C compiled with clang. Do not try to cross-compile from one machine.
 - `sips` expands palette TIFFs to RGB. Use `file` to see the palette.
