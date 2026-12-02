@@ -39,23 +39,26 @@ height and color depth of an image.
 
 ## Next
 
-1. Push `main` and the branch, then open a pull request, so the CI workflow runs for the first time.
-2. Fix what the first CI run finds, most likely on Windows.
+1. Review and merge pull request 1.
+2. Decide on publishing (Maven Central or a GitHub package) and on a version scheme.
 
 - CI: `.github/workflows/build.yml` on GitHub (streampack-dev/integration). One runner per
   platform builds and tests, then a Linux job merges the five libraries into one jar.
   `.github/install-boltffi.sh` installs the boltffi release binary and checks its SHA-256.
+  CI passes on all five platforms. The merged jar (5.9 MB) holds all five libraries and runs
+  from a fresh JVM on darwin-arm64.
 
 ## Not checked
 
-- The CI workflow has never run. It was not linted: actionlint is not installed.
-- Windows: which C compiler boltffi uses for the JNI glue there.
-- The runner label `macos-15-intel` for darwin-x86_64.
+- The CI workflow was not linted: actionlint is not installed.
 - Any host other than darwin-arm64.
 - Real large BigTIFFs. The test moves the IFD past 4 GiB in a sparse file instead.
 
 ## Traps
 
+- Maven Central can answer HTTP 429 (too many requests) to a CI runner. Rerun the job. Add a
+  dependency cache if it happens often.
+- The boltffi `.sha256` files for Windows have CRLF line endings. Strip the CR before checking.
 - GitHub Actions starts no run for this repository: no run, no check suite, no error. This
   happened with SHA-256 and again after recreating it with SHA-1, so SHA-256 is not the proven
   cause. The repository's Actions setting is on, the workflow YAML is valid, and other
