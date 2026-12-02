@@ -31,6 +31,8 @@ Then run:
 ./gradlew build
 ```
 
+Or run `just` to list the shortcuts: `just test`, `just build`, `just inspect <image>` and more.
+
 The jar is in `build/libs/`. `build` runs `boltffiPack`, which builds the Rust crate in `native/`.
 Gradle skips that step when nothing in `native/` changed.
 
