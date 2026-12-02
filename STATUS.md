@@ -39,15 +39,25 @@ height and color depth of an image.
 
 ## Next
 
-1. CI matrix and merge job. The CI system is not chosen yet.
+1. Push the branch and open a pull request, so the CI workflow runs for the first time.
+2. Fix what the first CI run finds, most likely on Windows.
+
+- CI: `.github/workflows/build.yml` on GitHub (streampack-dev/integration). One runner per
+  platform builds and tests, then a Linux job merges the five libraries into one jar.
+  `.github/install-boltffi.sh` installs the boltffi release binary and checks its SHA-256.
 
 ## Not checked
 
+- The CI workflow has never run. It was not linted: actionlint is not installed.
+- Windows: which C compiler boltffi uses for the JNI glue there.
+- The runner label `macos-15-intel` for darwin-x86_64.
 - Any host other than darwin-arm64.
 - Real large BigTIFFs. The test moves the IFD past 4 GiB in a sparse file instead.
 
 ## Traps
 
+- The GitHub repository uses SHA-256 object IDs. A local SHA-1 repository cannot push to it.
+  Clone it, or `git init --object-format=sha256`.
 - `boltffi pack java` builds for the host only. It refuses other `host_targets`, and the JNI glue
   is C compiled with clang. Do not try to cross-compile from one machine.
 - `sips` expands palette TIFFs to RGB. Use `file` to see the palette.

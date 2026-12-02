@@ -40,7 +40,7 @@ Gradle skips that step when nothing in `native/` changed.
 
 - A build holds the native library for the build host only. boltffi cannot cross-compile.
   For a jar with several platforms, build once on each platform, then merge (see below).
-  CI for this is not set up yet.
+  The GitHub Actions workflow `build` does this.
 - JPEG: only 8-bit samples.
 - Not published to a Maven repository yet.
 
@@ -57,6 +57,9 @@ each platform's build into one directory, then run the build with it:
   host wins over a copy in `<dir>`.
 - `expectedTargets` makes the tests fail when the jar does not hold a library for each platform listed.
 - The tests always run against the jar, so they load the native library the way a user does.
+
+In CI, `.github/workflows/build.yml` builds and tests on one runner per platform. A last job merges
+the five libraries into one jar and uploads it as the artifact `imageinfo-jar`.
 
 ## Test images
 
