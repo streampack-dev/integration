@@ -11,6 +11,7 @@
  *
  * Project properties:
  * - nativeLibs=<dir>: libraries that other hosts built, as <dir>/<project name>/<host-target>/<library>.
+ *   A relative <dir> is relative to the root project. The build fails when <dir>/<project name> is missing.
  *   boltffi builds for the current host only, so a multiplatform jar needs one build per platform.
  *   The library built on this host wins over a copy in <dir>.
  * - expectedTargets=<list>: comma-separated host targets, for example "linux-x86_64,windows-x86_64".
@@ -64,7 +65,12 @@ tasks.processResources {
         include("native/**")
     }
     providers.gradleProperty("nativeLibs").orNull?.let { dir ->
-        from("$dir/${project.name}") {
+        // A relative path is relative to the root project, not to this module.
+        val libs = rootDir.resolve(dir).resolve(project.name)
+        if (!libs.isDirectory) {
+            throw GradleException("nativeLibs: $libs does not exist; expected <dir>/<module>/<host-target>/")
+        }
+        from(libs) {
             into("native")
         }
     }

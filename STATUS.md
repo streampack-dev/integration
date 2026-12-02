@@ -94,4 +94,8 @@ Still to do:
   generated code.
 - Rust integration tests (`tests/`) cannot link a crate whose types are only `cdylib` and
   `staticlib`. Unit tests in `src/tests.rs` can.
+- In a module, Gradle resolves a relative path from the module directory. A relative
+  `-PnativeLibs` silently matched nothing after the move to modules; `verifyNativeTargets` in
+  the CI merge job caught it. The plugin now resolves it from the root and fails when the folder
+  is missing. Test merges with a relative path, as CI does.
 - Java cannot reference a class that does not exist yet, so red tests use reflection until green.
