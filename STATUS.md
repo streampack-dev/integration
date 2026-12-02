@@ -44,11 +44,18 @@ are examples. It is not a product, and publishing is not planned.
 
 ## Next (issue #2)
 
-1. Done on this branch: modules and the convention plugin `dev.streampack.boltffi-jni` in
-   `build-logic/`. The platform check is the task `verifyNativeTargets`, not a test.
-2. Red: the `textsearch` module, with tests, JSON cases and fixtures (Hebrew text included).
-3. Green, then CI.
-4. An article draft for bytecode.news, as GitHub-flavored Markdown in `docs/`.
+Done on this branch:
+
+- Modules and the convention plugin `dev.streampack.boltffi-jni` in `build-logic/`. The platform
+  check is the task `verifyNativeTargets`, not a test.
+- The `textsearch` module, red then green.
+- Rust tests in each crate (`native/src/tests.rs`), run by the task `cargoTest` in `check`. They
+  read the same `cases.json` as the Java tests. They found a bug: `max_matches = 0` overflowed.
+
+Still to do:
+
+1. Push, open a pull request, CI on all five platforms.
+2. An article draft for bytecode.news, as GitHub-flavored Markdown in `docs/`.
 
 - CI: `.github/workflows/build.yml` on GitHub (streampack-dev/integration). One runner per
   platform builds and tests, then a Linux job merges the five libraries into one jar.
@@ -80,4 +87,11 @@ are examples. It is not a product, and publishing is not planned.
   throws it after the native call returns.
 - Inside a Gradle Kotlin script, `java` is the Java extension, not the package. Import
   `java.util.zip.ZipFile` instead of writing the full name.
+- boltffi refuses a crate that exports nothing ("compiled crate carries no BoltFFI source
+  records"). A red harness crate needs one placeholder export.
+- boltffi 0.32.1 generates an error enum with payloads as an abstract `RuntimeException` class
+  with one subclass per variant, not as the sealed interface that its docs show. Read the
+  generated code.
+- Rust integration tests (`tests/`) cannot link a crate whose types are only `cdylib` and
+  `staticlib`. Unit tests in `src/tests.rs` can.
 - Java cannot reference a class that does not exist yet, so red tests use reflection until green.

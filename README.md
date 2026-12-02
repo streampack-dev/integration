@@ -28,8 +28,11 @@ runs the build. The modules are examples: what they compute is not the point.
 Each module has the same layout:
 
 - `native/` holds the Rust crate and its `boltffi.toml`.
+- `native/src/tests.rs` holds the Rust tests. The task `cargoTest`, part of `check`, runs them.
 - `src/main/java` holds the hand-written public API over the generated bindings.
-- `src/test` holds the tests. They run against the jar.
+- `src/test` holds the Java tests. They run against the jar.
+- `src/test/resources/cases.json` holds the test cases. The Rust tests and the Java tests both
+  read it.
 - `build.gradle.kts` applies the plugin `dev.streampack.boltffi-jni` from `build-logic/`.
 
 ## Build

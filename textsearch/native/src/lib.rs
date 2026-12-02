@@ -55,7 +55,7 @@ pub enum SearchError {
 
 /// Searches the bytes for `pattern` and calls `on_match` for each matching line, in file order.
 ///
-/// Stops after `max_matches` lines. The pattern uses Rust regex syntax; `(?i)` makes it
+/// Stops after `max_matches` lines; 0 reports nothing. The pattern uses Rust regex syntax; `(?i)` makes it
 /// case-insensitive. Bytes that are not valid UTF-8, NUL bytes included, are searched as text.
 #[export]
 pub fn search(
@@ -66,6 +66,9 @@ pub fn search(
 ) -> Result<(), SearchError> {
     let matcher = RegexMatcher::new(pattern)
         .map_err(|e| SearchError::InvalidPattern { message: e.to_string() })?;
+    if max_matches == 0 {
+        return Ok(());
+    }
     let mut searcher = SearcherBuilder::new()
         .line_number(true)
         .binary_detection(BinaryDetection::none())
