@@ -6,9 +6,9 @@ jar := "build/libs/imageinfo-0.1.0-SNAPSHOT.jar"
 default:
     @just --list
 
-# Run the tests.
-test:
-    ./gradlew test
+# Run the tests. Extra arguments go to Gradle, for example -PexpectedTargets=linux-x86_64.
+test *args:
+    ./gradlew test {{args}}
 
 # Build the jar, run the tests, and list the native libraries in the jar.
 build:

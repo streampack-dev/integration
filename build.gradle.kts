@@ -27,7 +27,7 @@ dependencies {
  * The output holds the generated sources and native/<host-target>/ with the JNI library.
  * boltffi builds for the current host only; other hosts' libraries come in through CI.
  */
-val boltffiPack by tasks.registering(Exec::class) {
+val boltffiPack = tasks.register<Exec>("boltffiPack") {
     description = "Builds the native library and generates the Java bindings with boltffi."
     group = "build"
     workingDir = file("native")
@@ -49,6 +49,11 @@ tasks.processResources {
 
 tasks.test {
     useJUnitPlatform()
+    // Print each failure with its message and stack trace, so the console is enough to read it.
+    testLogging {
+        events("failed", "skipped")
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+    }
     // JarTest reads this: the platforms the jar must hold, for example "darwin-arm64,linux-x86_64".
     systemProperty("imageinfo.expectedTargets", providers.gradleProperty("expectedTargets").getOrElse(""))
 }
