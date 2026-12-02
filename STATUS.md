@@ -29,18 +29,26 @@ height and color depth of an image.
 
 - Spike: a boltffi trait method that returns `Vec<u8>` works from Java 17 (`byte[]`). The JNI
   library loads from `native/<host>/` on the classpath and links only to system libraries.
-- Fixtures, made by `java tools/MakeFixtures.java src/test/resources/images`.
+- Fixtures, made by `just fixtures`.
 - Red tests: `ImageInfoTest`, with cases in `src/test/resources/cases.json`.
 - Green: the Rust crate in `native/`, the `boltffiPack` Gradle task and the `ImageInfo` facade.
   All 25 tests pass on darwin-arm64. The jar runs from a fresh JVM on JDK 17 and JDK 25.
-- The tests run against the jar. `-PnativeLibs=<dir>` adds other hosts' libraries to the jar, and
-  `-PexpectedTargets=<list>` makes `JarTest` fail when one is missing. Checked with a fake
-  linux-x86_64 library only.
+- The tests run against the jar. `-PnativeLibs=<dir>` adds other hosts' libraries, as
+  `<dir>/<module>/<host-target>/`. `-PexpectedTargets=<list>` makes `verifyNativeTargets` fail
+  when one is missing.
 
-## Next
+## Purpose
 
-1. Review and merge pull request 1.
-2. Decide on publishing (Maven Central or a GitHub package) and on a version scheme.
+The repository works out a repeatable method for Rust-in-a-jar builds with boltffi. The modules
+are examples. It is not a product, and publishing is not planned.
+
+## Next (issue #2)
+
+1. Done on this branch: modules and the convention plugin `dev.streampack.boltffi-jni` in
+   `build-logic/`. The platform check is the task `verifyNativeTargets`, not a test.
+2. Red: the `textsearch` module, with tests, JSON cases and fixtures (Hebrew text included).
+3. Green, then CI.
+4. An article draft for bytecode.news, as GitHub-flavored Markdown in `docs/`.
 
 - CI: `.github/workflows/build.yml` on GitHub (streampack-dev/integration). One runner per
   platform builds and tests, then a Linux job merges the five libraries into one jar.
@@ -70,4 +78,6 @@ height and color depth of an image.
 - boltffi turns a `Result<_, String>` error into a plain `RuntimeException`.
 - A boltffi callback cannot throw a checked exception. `ImageInfo` keeps the `IOException` and
   throws it after the native call returns.
+- Inside a Gradle Kotlin script, `java` is the Java extension, not the package. Import
+  `java.util.zip.ZipFile` instead of writing the full name.
 - Java cannot reference a class that does not exist yet, so red tests use reflection until green.
