@@ -53,4 +53,4 @@ height and color depth of an image.
 - boltffi turns a `Result<_, String>` error into a plain `RuntimeException`.
 - A boltffi callback cannot throw a checked exception. `ImageInfo` keeps the `IOException` and
   throws it after the native call returns.
-- Java cannot reference a class that does not exist yet, so the red tests use reflection.
+- Java cannot reference a class that does not exist yet, so red tests use reflection until green.

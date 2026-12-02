@@ -7,8 +7,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.RandomAccessFile;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.RecordComponent;
 import java.net.URISyntaxException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -20,7 +18,6 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.OptionalInt;
-import java.util.TreeMap;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -30,8 +27,7 @@ import org.junit.jupiter.params.provider.MethodSource;
  * Checks {@code ImageInfo.inspect(Path)} against the images in {@code images/}.
  *
  * <p>The expected values are in {@code cases.json}. They come from the file headers, and the
- * {@code file} tool and macOS {@code sips} confirm them. This class reaches {@code ImageInfo} through
- * reflection, so the tests compile before the class exists.
+ * {@code file} tool and macOS {@code sips} confirm them.
  */
 class ImageInfoTest {
 
@@ -45,12 +41,10 @@ class ImageInfoTest {
      * @param paletteSize the number of palette entries, or null when the image has no palette
      */
     record Case(String file, long width, long height, int bitsPerPixel, Integer paletteSize) {
-        Map<String, Object> expected() {
-            return new TreeMap<>(Map.of(
-                "width", width,
-                "height", height,
-                "bitsPerPixel", bitsPerPixel,
-                "paletteSize", paletteSize == null ? OptionalInt.empty() : OptionalInt.of(paletteSize)));
+        ImageInfo expected() {
+            return new ImageInfo(
+                width, height, bitsPerPixel,
+                paletteSize == null ? OptionalInt.empty() : OptionalInt.of(paletteSize));
         }
 
         @Override
@@ -67,19 +61,19 @@ class ImageInfoTest {
 
     @ParameterizedTest
     @MethodSource("cases")
-    void readsFile(Case c) throws Throwable {
-        assertEquals(c.expected(), inspect(image(c.file())));
+    void readsFile(Case c) throws Exception {
+        assertEquals(c.expected(), ImageInfo.inspect(image(c.file())));
     }
 
     @ParameterizedTest
     @MethodSource("cases")
-    void readsZipEntry(Case c, @TempDir Path dir) throws Throwable {
+    void readsZipEntry(Case c, @TempDir Path dir) throws Exception {
         Path zip = dir.resolve("images.zip");
         try (FileSystem fs = FileSystems.newFileSystem(zip, Map.of("create", "true"))) {
             Files.copy(image(c.file()), fs.getPath(c.file()));
         }
         try (FileSystem fs = FileSystems.newFileSystem(zip)) {
-            assertEquals(c.expected(), inspect(fs.getPath(c.file())));
+            assertEquals(c.expected(), ImageInfo.inspect(fs.getPath(c.file())));
         }
     }
 
@@ -90,7 +84,7 @@ class ImageInfoTest {
      * loads the whole file, or that uses 32-bit offsets, fails this test.
      */
     @Test
-    void readsIfdPast4GiB(@TempDir Path dir) throws Throwable {
+    void readsIfdPast4GiB(@TempDir Path dir) throws Exception {
         byte[] small = Files.readAllBytes(image("rgb8-big.tif"));
         long farOffset = 5L << 30;
         int ifdStart = 16;
@@ -106,36 +100,21 @@ class ImageInfoTest {
         }
 
         Case expected = new Case("far-ifd.tif", 9, 4, 24, null);
-        assertEquals(expected.expected(), inspect(big));
+        assertEquals(expected.expected(), ImageInfo.inspect(big));
     }
 
     @Test
     void rejectsText() {
-        assertThrows(IOException.class, () -> inspect(image("not-an-image.txt")));
+        assertThrows(IOException.class, () -> ImageInfo.inspect(image("not-an-image.txt")));
     }
 
     @Test
     void rejectsMissingFile(@TempDir Path dir) {
-        assertThrows(NoSuchFileException.class, () -> inspect(dir.resolve("missing.png")));
+        assertThrows(NoSuchFileException.class, () -> ImageInfo.inspect(dir.resolve("missing.png")));
     }
 
     private static Path image(String name) throws URISyntaxException {
         return Path.of(ImageInfoTest.class.getResource("/images/" + name).toURI());
     }
 
-    /** Calls {@code ImageInfo.inspect(path)} and returns the record's components by name. */
-    private static Map<String, Object> inspect(Path path) throws Throwable {
-        Class<?> type = Class.forName("dev.streampack.imageinfo.ImageInfo");
-        Object info;
-        try {
-            info = type.getMethod("inspect", Path.class).invoke(null, path);
-        } catch (InvocationTargetException e) {
-            throw e.getCause();
-        }
-        Map<String, Object> components = new TreeMap<>();
-        for (RecordComponent component : type.getRecordComponents()) {
-            components.put(component.getName(), component.getAccessor().invoke(info));
-        }
-        return components;
-    }
 }
