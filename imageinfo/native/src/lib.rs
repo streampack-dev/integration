@@ -159,3 +159,6 @@ impl Seek for SourceReader {
         Ok(self.position)
     }
 }
+
+#[cfg(test)]
+mod tests;

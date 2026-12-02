@@ -593,6 +593,8 @@ dependencies = [
  "grep-matcher",
  "grep-regex",
  "grep-searcher",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

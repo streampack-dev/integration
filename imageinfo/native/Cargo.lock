@@ -334,6 +334,8 @@ dependencies = [
  "boltffi",
  "gif",
  "png",
+ "serde",
+ "serde_json",
  "tiff",
  "zune-jpeg",
 ]

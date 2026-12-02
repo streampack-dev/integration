@@ -6,6 +6,8 @@
  *   [targets.java.jvm] output is "../build/boltffi";
  * - src/main/java: the hand-written public API over the generated bindings;
  * - src/test: tests. They run against the jar, so they also prove that the jar loads its library.
+ * - native/src/tests.rs (optional): Rust tests. The task cargoTest, part of check, runs them.
+ *   They may read the module's test resources, for example a shared cases.json.
  *
  * Project properties:
  * - nativeLibs=<dir>: libraries that other hosts built, as <dir>/<project name>/<host-target>/<library>.
@@ -109,6 +111,22 @@ val verifyNativeTargets = tasks.register("verifyNativeTargets") {
     }
 }
 
+// Runs the Rust tests. The marker file lets Gradle skip the task when no input changed.
+val cargoTest = tasks.register<Exec>("cargoTest") {
+    description = "Runs the Rust tests of the crate in native/."
+    group = "verification"
+    workingDir = file("native")
+    commandLine("cargo", "test", "--quiet")
+    inputs.dir("native/src")
+    inputs.files("native/Cargo.toml", "native/Cargo.lock")
+    inputs.dir("src/test/resources").optional()
+    val marker = layout.buildDirectory.file("cargo-test.ok")
+    outputs.file(marker)
+    doLast {
+        marker.get().asFile.writeText("passed\n")
+    }
+}
+
 tasks.check {
-    dependsOn(verifyNativeTargets)
+    dependsOn(verifyNativeTargets, cargoTest)
 }
