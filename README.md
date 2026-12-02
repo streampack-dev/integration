@@ -15,6 +15,16 @@ runs the build. The modules are examples: what they compute is not the point.
   info.paletteSize();    // OptionalInt[16] for a 16-color palette, empty otherwise
   ```
 
+- `textsearch` (`dev.streampack:textsearch`) reports each line of a file that matches a regular
+  expression. It uses ripgrep's crates. The pattern uses Rust regex syntax.
+
+  ```java
+  TextSearch.search(Path.of("server.log"), "(?i)timeout", 100, match -> System.out.println(match));
+  // Match[lineNumber=1042, byteOffset=88213, line=Connection timeout after 30 s]
+  ```
+
+  It is a brute-force search for one pattern, as a second example of the method.
+
 Each module has the same layout:
 
 - `native/` holds the Rust crate and its `boltffi.toml`.
