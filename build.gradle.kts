@@ -45,10 +45,20 @@ tasks.processResources {
     from(boltffiPack) {
         include("native/**")
     }
+    // Libraries that other hosts built, laid out as <dir>/<host-target>/<library>. CI passes them in.
+    providers.gradleProperty("nativeLibs").orNull?.let { dir ->
+        from(dir) {
+            into("native")
+        }
+    }
+    // The library built on this host comes first and wins over a copy from another build.
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
 
 tasks.test {
     useJUnitPlatform()
+    // Test the jar, not the classes directory, so the tests also prove that the jar loads its library.
+    classpath = files(tasks.jar) + classpath - sourceSets.main.get().output
     // Print each failure with its message and stack trace, so the console is enough to read it.
     testLogging {
         events("failed", "skipped")

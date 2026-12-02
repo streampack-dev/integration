@@ -38,10 +38,25 @@ Gradle skips that step when nothing in `native/` changed.
 
 ## Limits
 
-- The jar holds the native library for the build host only. boltffi cannot cross-compile.
-  A jar for several platforms needs one build per platform and a merge step. That is not set up yet.
+- A build holds the native library for the build host only. boltffi cannot cross-compile.
+  For a jar with several platforms, build once on each platform, then merge (see below).
+  CI for this is not set up yet.
 - JPEG: only 8-bit samples.
 - Not published to a Maven repository yet.
+
+## A jar for several platforms
+
+Each `build/boltffi/native/` directory holds one `<host-target>/` folder. Copy these folders from
+each platform's build into one directory, then run the build with it:
+
+```sh
+./gradlew build -PnativeLibs=<dir> -PexpectedTargets=darwin-arm64,darwin-x86_64,linux-x86_64,linux-aarch64,windows-x86_64
+```
+
+- `nativeLibs` adds the libraries in `<dir>/<host-target>/` to the jar. The library built on this
+  host wins over a copy in `<dir>`.
+- `expectedTargets` makes the tests fail when the jar does not hold a library for each platform listed.
+- The tests always run against the jar, so they load the native library the way a user does.
 
 ## Test images
 

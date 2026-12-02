@@ -33,12 +33,13 @@ height and color depth of an image.
 - Red tests: `ImageInfoTest`, with cases in `src/test/resources/cases.json`.
 - Green: the Rust crate in `native/`, the `boltffiPack` Gradle task and the `ImageInfo` facade.
   All 25 tests pass on darwin-arm64. The jar runs from a fresh JVM on JDK 17 and JDK 25.
+- The tests run against the jar. `-PnativeLibs=<dir>` adds other hosts' libraries to the jar, and
+  `-PexpectedTargets=<list>` makes `JarTest` fail when one is missing. Checked with a fake
+  linux-x86_64 library only.
 
 ## Next
 
-1. Run the tests against the jar, not against the classes directory.
-2. An input for native libraries from other hosts (`-PnativeLibs=<dir>`).
-3. Later: CI matrix and merge job.
+1. CI matrix and merge job. The CI system is not chosen yet.
 
 ## Not checked
 
