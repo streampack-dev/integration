@@ -2,14 +2,17 @@ package dev.streampack.imageinfo;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static java.nio.file.StandardOpenOption.CREATE_NEW;
+import static java.nio.file.StandardOpenOption.SPARSE;
+import static java.nio.file.StandardOpenOption.WRITE;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.RandomAccessFile;
 import java.net.URISyntaxException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.nio.channels.SeekableByteChannel;
 import java.nio.file.FileSystem;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
@@ -80,8 +83,8 @@ class ImageInfoTest {
     /**
      * Moves the IFD of a small BigTIFF to an offset past 4 GiB.
      *
-     * <p>The file is sparse on APFS and ext4, so it uses almost no disk space there. A reader that
-     * loads the whole file, or that uses 32-bit offsets, fails this test.
+     * <p>The file is created sparse, so it uses almost no disk space on APFS, ext4 and NTFS. A reader
+     * that loads the whole file, or that uses 32-bit offsets, fails this test.
      */
     @Test
     void readsIfdPast4GiB(@TempDir Path dir) throws Exception {
@@ -91,12 +94,10 @@ class ImageInfoTest {
         int ifdLength = 8 + 10 * 20 + 8;
 
         Path big = dir.resolve("far-ifd.tif");
-        try (RandomAccessFile file = new RandomAccessFile(big.toFile(), "rw")) {
-            file.write(small);
-            file.seek(8);
-            file.write(ByteBuffer.allocate(8).order(ByteOrder.LITTLE_ENDIAN).putLong(farOffset).array());
-            file.seek(farOffset);
-            file.write(small, ifdStart, ifdLength);
+        try (SeekableByteChannel file = Files.newByteChannel(big, CREATE_NEW, WRITE, SPARSE)) {
+            file.write(ByteBuffer.wrap(small));
+            file.position(8).write(ByteBuffer.allocate(8).order(ByteOrder.LITTLE_ENDIAN).putLong(0, farOffset));
+            file.position(farOffset).write(ByteBuffer.wrap(small, ifdStart, ifdLength));
         }
 
         Case expected = new Case("far-ifd.tif", 9, 4, 24, null);
