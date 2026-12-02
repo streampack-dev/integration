@@ -56,8 +56,11 @@ height and color depth of an image.
 
 ## Traps
 
-- GitHub Actions never started a run in a SHA-256 repository: no run, no check suite, no error.
-  The repository was recreated with SHA-1. Keep it SHA-1.
+- GitHub Actions starts no run for this repository: no run, no check suite, no error. This
+  happened with SHA-256 and again after recreating it with SHA-1, so SHA-256 is not the proven
+  cause. The repository's Actions setting is on and the workflow YAML is valid. Suspects: an
+  organization Actions policy or billing for private repositories. Not checked: the token
+  lacks `admin:org`.
 - `boltffi pack java` builds for the host only. It refuses other `host_targets`, and the JNI glue
   is C compiled with clang. Do not try to cross-compile from one machine.
 - `sips` expands palette TIFFs to RGB. Use `file` to see the palette.
