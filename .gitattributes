@@ -1,0 +1,9 @@
+# Keep Unix line endings on every platform; gradlew and the justfile break with CRLF.
+* text=auto eol=lf
+*.bat text eol=crlf
+# Test images and the Gradle wrapper are binary.
+*.png binary
+*.gif binary
+*.jpg binary
+*.tif binary
+*.jar binary

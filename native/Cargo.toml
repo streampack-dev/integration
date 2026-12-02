@@ -1,0 +1,14 @@
+[package]
+name = "imageinfo"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+boltffi = "0.32.1"
+gif = "0.14.2"
+png = "0.18.1"
+tiff = "0.11.3"
+zune-jpeg = "0.5.15"
+
+[lib]
+crate-type = ["cdylib", "staticlib"]

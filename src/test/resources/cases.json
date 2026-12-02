@@ -1,0 +1,13 @@
+[
+  { "file": "rgb8.png",      "width": 3,  "height": 2,  "bitsPerPixel": 24, "paletteSize": null },
+  { "file": "rgba8.png",     "width": 4,  "height": 5,  "bitsPerPixel": 32, "paletteSize": null },
+  { "file": "gray16.png",    "width": 6,  "height": 7,  "bitsPerPixel": 16, "paletteSize": null },
+  { "file": "indexed4.png",  "width": 5,  "height": 3,  "bitsPerPixel": 2,  "paletteSize": 4 },
+  { "file": "palette16.gif", "width": 7,  "height": 9,  "bitsPerPixel": 4,  "paletteSize": 16 },
+  { "file": "rgb8.jpg",      "width": 16, "height": 8,  "bitsPerPixel": 24, "paletteSize": null },
+  { "file": "gray8.jpg",     "width": 8,  "height": 16, "bitsPerPixel": 8,  "paletteSize": null },
+  { "file": "rgb8.tif",      "width": 10, "height": 11, "bitsPerPixel": 24, "paletteSize": null },
+  { "file": "palette16.tif", "width": 12, "height": 13, "bitsPerPixel": 4,  "paletteSize": 16 },
+  { "file": "rgb8-big.tif",  "width": 9,  "height": 4,  "bitsPerPixel": 24, "paletteSize": null },
+  { "file": "rgb16-big.tif", "width": 5,  "height": 6,  "bitsPerPixel": 48, "paletteSize": null }
+]
