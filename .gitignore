@@ -1,7 +1,7 @@
 .gradle/
 build/
-native/target/
-native/dist/
+**/native/target/
+**/native/dist/
 .idea/
 *.iml
 .DS_Store

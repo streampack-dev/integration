@@ -7,3 +7,5 @@
 *.jpg binary
 *.tif binary
 *.jar binary
+# Text-search fixtures: keep the bytes exactly, CRLF and invalid UTF-8 included.
+textsearch/src/test/resources/files/** -text

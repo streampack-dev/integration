@@ -1,0 +1,13 @@
+# boltffi configuration. Gradle runs `boltffi pack java` in this directory.
+[package]
+name = "textsearch"
+
+[targets.java]
+package = "dev.streampack.textsearch.ffi"
+module_name = "TextSearchNative"
+min_version = 17
+
+[targets.java.jvm]
+enabled = true
+# Gradle reads the generated sources and the native libraries from here.
+output = "../build/boltffi"

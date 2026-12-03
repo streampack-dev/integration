@@ -1,8 +1,9 @@
-# Builds the native library on each supported platform, then merges all of them into one jar.
+# Builds the native libraries of every module on each supported platform, then merges them into
+# one jar per module.
 #
 # boltffi builds for the host only, so each platform needs its own runner. Each "native" job also
 # runs the tests, so every library is tested on its own platform. The "jar" job builds the final
-# jar on Linux with the other platforms' libraries added, and fails when one is missing.
+# jars on Linux with the other platforms' libraries added, and fails when one is missing.
 name: build
 
 on:
@@ -47,10 +48,14 @@ jobs:
         run: ./.github/install-boltffi.sh "${{ matrix.cli }}"
       - name: Build and test
         run: ./gradlew build -PexpectedTargets=${{ matrix.target }}
+      - name: Collect the native libraries as natives/<module>/<host-target>/
+        run: |
+          mkdir -p natives
+          for dir in */build/boltffi/native; do cp -r "${dir}" "natives/${dir%%/*}"; done
       - uses: actions/upload-artifact@v7
         with:
           name: native-${{ matrix.target }}
-          path: build/boltffi/native/
+          path: natives/
           if-no-files-found: error
 
   jar:
@@ -72,10 +77,12 @@ jobs:
           pattern: native-*
           path: natives
           merge-multiple: true
-      - name: Build the jar with all platforms
+      - name: Build the jars with all platforms
         run: ./gradlew build -PnativeLibs=natives -PexpectedTargets=${TARGETS}
       - uses: actions/upload-artifact@v7
         with:
-          name: imageinfo-jar
-          path: build/libs/*.jar
+          name: jars
+          path: |
+            */build/libs/*.jar
+            !build-logic/
           if-no-files-found: error
